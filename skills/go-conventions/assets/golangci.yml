@@ -1,0 +1,71 @@
+# The linter set of GO-8: the go-linting baseline plus the linters that check the GO and GOT rules.
+# go-lint.sh lints a module that has no golangci-lint configuration of its own with this file.
+version: "2"
+linters:
+  enable:
+    # go-linting baseline
+    - errcheck
+    - govet
+    - revive
+    - staticcheck
+    - bodyclose
+    - gocyclo
+    - gosec
+    - ineffassign
+    - misspell
+    # GO-2, GOT-1: forbidden dependencies
+    - depguard
+    # GO-5: ctx is passed on, and no struct stores one
+    - contextcheck
+    - containedctx
+    # GOT-2: errors are compared with errors.Is / errors.As
+    - errorlint
+    # GOT-4: t.Parallel() in every test and subtest
+    - paralleltest
+    - tparallel
+    # common bugs no rule names
+    - nilerr
+    - sqlclosecheck
+    # a //nolint names its linter and its reason
+    - nolintlint
+  settings:
+    revive:
+      rules:
+        - name: exported
+    gocyclo:
+      min-complexity: 15
+    depguard:
+      rules:
+        dependencies:
+          deny:
+            - pkg: github.com/stretchr/testify
+              desc: "GOT-1: use testing and go-cmp"
+            - pkg: github.com/golang/mock
+              desc: "GOT-1: write the test double by hand"
+            - pkg: go.uber.org/mock
+              desc: "GOT-1: write the test double by hand"
+            - pkg: github.com/samber/lo
+              desc: "GO-2: use the standard library"
+    nolintlint:
+      require-explanation: true
+      require-specific: true
+  exclusions:
+    generated: lax
+    paths:
+      - third_party$
+      - builtin$
+      - examples$
+
+issues:
+  max-issues-per-linter: 0
+  max-same-issues: 0
+
+formatters:
+  enable:
+    - goimports
+  exclusions:
+    generated: lax
+    paths:
+      - third_party$
+      - builtin$
+      - examples$

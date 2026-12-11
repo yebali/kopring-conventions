@@ -1,0 +1,220 @@
+<!doctype html>
+<!--
+  Template of the start-dev-issue plan document. Copy this file and replace only the sample content with the issue's.
+  - Keep <style>, the SVG <defs> and the section ids (summary, api, flow, structure, files, tests, decisions).
+  - A section that does not apply is kept as one line (e.g. "API 변경 없음"), never removed.
+  - Raise <html data-fb-round> by 1 each time the document is rewritten (the applied comments are cleared from the widget).
+-->
+<html lang="ko" data-fb-round="1" data-fb-title="계획 의견" data-fb-all="전체 의견 (예: 이대로 진행, 2번 API는 빼고)">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLTF-000 구현 계획</title>
+<style>
+  /* 다크 모드 고정. 색은 여기 값만 쓴다 */
+  :root { color-scheme: dark; --ink:#e6e8ec; --sub:#9aa3af; --line:#2f343d; --bg:#15171c; --soft:#1e2128;
+    --link:#7aa7ff; --box:#6b7480; --life:#4a515c; --arrow:#aab2be;
+    --add:#5fd38d; --add-bg:#12301f; --mod:#f2b84b; --mod-bg:#35290d; --del:#ff8078; --del-bg:#3a1715; }
+  * { box-sizing: border-box; }
+  body { margin: 0 auto; padding: 32px 24px 96px; max-width: 1040px; color: var(--ink); background: var(--bg);
+    font: 15px/1.6 -apple-system, "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; }
+  h1 { font-size: 24px; margin: 4px 0 12px; line-height: 1.3; }
+  h2 { font-size: 18px; margin: 40px 0 12px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+  h3 { font-size: 15px; margin: 20px 0 8px; }
+  a { color: var(--link); }
+  code { font: 13px/1.5 ui-monospace, "SF Mono", Menlo, monospace; background: var(--soft); padding: 1px 5px; border-radius: 4px; }
+  ul, ol { margin: 0; padding-left: 20px; } li { margin: 2px 0; }
+  .key { margin: 0; color: var(--sub); font-weight: 600; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 24px; margin: 0; padding: 12px 16px; background: var(--soft); border-radius: 8px; }
+  .meta div { display: flex; gap: 8px; } .meta dt { color: var(--sub); } .meta dd { margin: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+  th { color: var(--sub); font-weight: 600; white-space: nowrap; background: var(--soft); }
+  td pre { margin: 0; font: 12.5px/1.5 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre-wrap; }
+  .tag { display: inline-block; padding: 0 8px; border-radius: 10px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+  .tag.add { color: var(--add); background: var(--add-bg); } .tag.mod { color: var(--mod); background: var(--mod-bg); }
+  .tag.del { color: var(--del); background: var(--del-bg); }
+  del { color: var(--del); } ins { color: var(--add); text-decoration: none; font-weight: 600; }
+  .legend { display: flex; gap: 12px; margin: 0 0 8px; font-size: 13px; color: var(--sub); }
+  figure { margin: 12px 0 24px; padding: 16px; border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; }
+  figcaption { font-weight: 600; margin-bottom: 8px; }
+  figure > ol { margin-top: 8px; font-size: 14px; color: var(--sub); }
+  footer { margin-top: 40px; padding: 12px 16px; background: var(--soft); border-radius: 8px; }
+  footer p { margin: 0; }
+  /* 그림: 상자는 <g id> 하나에 rect와 text를 넣고, 추가·변경·삭제는 g의 class로 표시한다 */
+  svg { display: block; max-width: 100%; height: auto; font: 13px -apple-system, "Pretendard", "Apple SD Gothic Neo", sans-serif; }
+  svg text { fill: var(--ink); } svg .sub { fill: var(--sub); font-size: 12px; }
+  svg rect { fill: var(--bg); stroke: var(--box); stroke-width: 1.2; }
+  svg .layer > rect { fill: var(--soft); stroke: none; }
+  svg .add > rect { fill: var(--add-bg); stroke: var(--add); } svg .add > text:first-of-type { fill: var(--add); font-weight: 600; }
+  svg .mod > rect { fill: var(--mod-bg); stroke: var(--mod); } svg .mod > text:first-of-type { fill: var(--mod); font-weight: 600; }
+  svg .del > rect { fill: var(--del-bg); stroke: var(--del); stroke-dasharray: 5 3; } svg .del > text { fill: var(--del); text-decoration: line-through; }
+  svg .life { stroke: var(--life); stroke-dasharray: 4 4; }
+  svg .arrow { stroke: var(--arrow); stroke-width: 1.3; fill: none; marker-end: url(#arrow); }
+  #arrow path { fill: var(--arrow); } #arrow-add path { fill: var(--add); }
+  svg .arrow.back { stroke-dasharray: 5 3; }
+  svg .arrow.add { stroke: var(--add); stroke-width: 2; marker-end: url(#arrow-add); }
+  svg g.add > text.msg, svg g.mod > text.msg { font-weight: 600; }
+  @media print { figure { break-inside: avoid; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker>
+  <marker id="arrow-add" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z"/></marker>
+</defs></svg>
+
+<header>
+  <p class="key"><a href="https://gmdsoft.atlassian.net/browse/PLTF-000">PLTF-000</a> · 구현 계획</p>
+  <h1>보고서 다운로드 감사 로그 남기기</h1>
+  <dl class="meta">
+    <div><dt>브랜치</dt><dd><code>feature/report-download-audit-log</code></dd></div>
+    <div><dt>base</dt><dd><code>develop</code></dd></div>
+    <div><dt>PR 대상</dt><dd><code>develop</code></dd></div>
+  </dl>
+</header>
+
+<section id="summary">
+  <h2>요약</h2>
+  <ul>
+    <li>보고서 다운로드 때 감사 로그 1건 저장.</li>
+    <li>감사 로그 조회 API 1개 추가. 관리자만 호출 가능.</li>
+    <li>저장 실패해도 다운로드는 성공 처리(기획서 F-003 4번).</li>
+  </ul>
+</section>
+
+<section id="api">
+  <h2>API 변경</h2>
+  <!-- One row per API added, changed or removed. A change shows only the fields that change: <del>before</del> → <ins>after</ins>. When there is none, <p>API 변경 없음.</p> in place of the table -->
+  <table>
+    <thead><tr><th>구분</th><th>API</th><th>요청</th><th>응답</th><th>권한·오류</th></tr></thead>
+    <tbody>
+      <tr id="api-1">
+        <td><span class="tag add">추가</span></td>
+        <td><code>GET /api/v1/reports/{id}/audit-logs</code></td>
+        <td><pre>page: Int = 0
+size: Int = 20 (최대 100)</pre></td>
+        <td><pre>200
+content[]: { id, userId, downloadedAt }
+totalElements: Long</pre></td>
+        <td>ADMIN만. 그 외 403.<br>보고서 없으면 404 <code>REPORT_NOT_FOUND</code>.</td>
+      </tr>
+      <tr id="api-2">
+        <td><span class="tag mod">변경</span></td>
+        <td><code>GET /api/v1/reports/{id}/download</code></td>
+        <td>변경 없음</td>
+        <td>변경 없음</td>
+        <td>스펙 그대로. 내부에서 감사 로그 저장 추가.</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="flow">
+  <h2>요청 처리 흐름</h2>
+  <!--
+    One figure per API (or entry point such as a scheduler or an event) that changes.
+    A participant box is as wide as its name (8px per Latin letter + 16px padding); participant centers are at least the widest box + 40 apart; steps are 44 apart.
+    The figure width (viewBox) is at most 940. At most 6 participants; beyond that, split the figure.
+    A returning arrow also moves one step at a time (Service → Controller → Client). Never skip a participant.
+    Give class="add" / "mod" to the g of a participant or step that is new or changed. Arrow text is the real method name.
+    The ol under the figure holds only what the figure cannot show (transaction boundary, failure handling).
+  -->
+  <p class="legend"><span class="tag add">추가</span><span class="tag mod">변경</span><span class="tag del">삭제</span><span>테두리 회색: 그대로</span></p>
+  <figure id="flow-download">
+    <figcaption><code>GET /api/v1/reports/{id}/download</code></figcaption>
+    <svg viewBox="0 0 800 300" width="800" role="img" aria-label="다운로드 요청 처리 흐름">
+      <g id="flow-download-p1"><rect x="20" y="10" width="140" height="36" rx="6"/><text x="90" y="33" text-anchor="middle">Client</text><line class="life" x1="90" y1="46" x2="90" y2="290"/></g>
+      <g id="flow-download-p2"><rect x="200" y="10" width="140" height="36" rx="6"/><text x="270" y="33" text-anchor="middle">ReportController</text><line class="life" x1="270" y1="46" x2="270" y2="290"/></g>
+      <g id="flow-download-p3" class="mod"><rect x="380" y="10" width="140" height="36" rx="6"/><text x="450" y="33" text-anchor="middle">ReportService</text><line class="life" x1="450" y1="46" x2="450" y2="290"/></g>
+      <g id="flow-download-p4" class="add"><rect x="560" y="10" width="220" height="36" rx="6"/><text x="670" y="33" text-anchor="middle">ReportAuditLogRepository</text><line class="life" x1="670" y1="46" x2="670" y2="290"/></g>
+
+      <g id="flow-download-s1"><text class="msg" x="180" y="84" text-anchor="middle">1. GET /download</text><line class="arrow" x1="90" y1="90" x2="270" y2="90"/></g>
+      <g id="flow-download-s2"><text class="msg" x="360" y="128" text-anchor="middle">2. download(id)</text><line class="arrow" x1="270" y1="134" x2="450" y2="134"/></g>
+      <g id="flow-download-s3" class="add"><text class="msg" x="560" y="172" text-anchor="middle">3. save(ReportAuditLog)</text><line class="arrow add" x1="450" y1="178" x2="670" y2="178"/></g>
+      <g id="flow-download-s4"><text class="msg" x="360" y="216" text-anchor="middle">4. ReportFile</text><line class="arrow back" x1="450" y1="222" x2="270" y2="222"/></g>
+      <g id="flow-download-s5"><text class="msg" x="180" y="260" text-anchor="middle">5. 200 + 파일</text><line class="arrow back" x1="270" y1="266" x2="90" y2="266"/></g>
+    </svg>
+    <ol start="3">
+      <li>3번은 별도 트랜잭션(<code>REQUIRES_NEW</code>). 실패하면 로그만 남기고 4번으로 진행.</li>
+    </ol>
+  </figure>
+</section>
+
+<section id="structure">
+  <h2>코드 구조</h2>
+  <!--
+    Stack the layers (.layer) top to bottom, with a box only for a class this change touches or that is on the call path.
+    A box's first line is the class name, its second line (.sub) the methods added or changed. An arrow points in the call direction.
+    When the database changes, put an h3 "DB 변경" and a table (table, column, type, migration file) under the figure.
+  -->
+  <figure id="structure-main">
+    <svg viewBox="0 0 800 330" width="800" role="img" aria-label="코드 구조">
+      <g class="layer" id="structure-l1"><rect x="0" y="0" width="800" height="90" rx="8"/><text class="sub" x="12" y="20">Controller</text></g>
+      <g class="layer" id="structure-l2"><rect x="0" y="120" width="800" height="90" rx="8"/><text class="sub" x="12" y="140">Service</text></g>
+      <g class="layer" id="structure-l3"><rect x="0" y="240" width="800" height="90" rx="8"/><text class="sub" x="12" y="260">Repository · Entity</text></g>
+
+      <g id="structure-c1" class="mod"><rect x="120" y="26" width="240" height="52" rx="6"/><text x="240" y="48" text-anchor="middle">ReportController</text><text class="sub" x="240" y="66" text-anchor="middle">+ getAuditLogs()</text></g>
+      <g id="structure-c2" class="mod"><rect x="120" y="146" width="240" height="52" rx="6"/><text x="240" y="168" text-anchor="middle">ReportService</text><text class="sub" x="240" y="186" text-anchor="middle">download() 안에서 로그 저장 호출</text></g>
+      <g id="structure-c3" class="add"><rect x="440" y="146" width="240" height="52" rx="6"/><text x="560" y="168" text-anchor="middle">ReportAuditLogService</text><text class="sub" x="560" y="186" text-anchor="middle">+ record() · + findByReport()</text></g>
+      <g id="structure-c4"><rect x="120" y="266" width="240" height="52" rx="6"/><text x="240" y="288" text-anchor="middle">ReportRepository</text><text class="sub" x="240" y="306" text-anchor="middle">그대로</text></g>
+      <g id="structure-c5" class="add"><rect x="440" y="266" width="240" height="52" rx="6"/><text x="560" y="288" text-anchor="middle">ReportAuditLogRepository</text><text class="sub" x="560" y="306" text-anchor="middle">ReportAuditLog (새 테이블)</text></g>
+
+      <line class="arrow" x1="240" y1="78" x2="240" y2="146"/>
+      <line class="arrow add" x1="360" y1="60" x2="520" y2="146"/>
+      <line class="arrow add" x1="360" y1="172" x2="440" y2="172"/>
+      <line class="arrow" x1="240" y1="198" x2="240" y2="266"/>
+      <line class="arrow add" x1="560" y1="198" x2="560" y2="266"/>
+    </svg>
+  </figure>
+  <h3>DB 변경</h3>
+  <table>
+    <thead><tr><th>구분</th><th>테이블</th><th>컬럼</th><th>마이그레이션</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag add">추가</span></td><td><code>report_audit_log</code></td><td><code>id</code>, <code>report_id</code>(FK), <code>user_id</code>, <code>downloaded_at</code></td><td><code>V42__create_report_audit_log.sql</code></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="files">
+  <h2>바꿀 파일</h2>
+  <table>
+    <thead><tr><th>구분</th><th>파일</th><th>내용</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag add">추가</span></td><td><code>report/ReportAuditLogService.kt</code></td><td><code>record()</code>는 <code>REQUIRES_NEW</code>로 저장. 예외는 잡아서 warn 로그.</td></tr>
+      <tr><td><span class="tag mod">변경</span></td><td><code>report/ReportService.kt</code></td><td><code>download()</code>에서 파일 조회 뒤 <code>record()</code> 호출.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="tests">
+  <h2>테스트·검증</h2>
+  <table>
+    <thead><tr><th>구분</th><th>테스트</th><th>확인하는 것</th></tr></thead>
+    <tbody>
+      <tr><td><span class="tag add">추가</span></td><td><code>ReportAuditLogServiceTest</code></td><td>다운로드 1회에 로그 1건. 저장 실패해도 다운로드 성공(F-003 4번).</td></tr>
+    </tbody>
+  </table>
+  <h3>검증 명령</h3>
+  <ul>
+    <li><code>./gradlew test --tests "*ReportAuditLog*"</code></li>
+  </ul>
+</section>
+
+<section id="decisions">
+  <h2>정한 것</h2>
+  <!-- Decisions from the planning documents and their comments, and what was settled with the user. Each with its source (document item, date of the answer). When there is none, <p>없음.</p> -->
+  <ul>
+    <li>로그 보관 기간은 이번 범위 아님(사용자 확인 12-03).</li>
+  </ul>
+</section>
+
+<footer>
+  <p>PR 대상: <code>develop</code></p>
+  <p>머지 뒤: <code>develop</code>에도 머지</p><!-- remove this line when there is no after-merge work -->
+</footer>
+
+<!-- Replace __FEEDBACK__ with the absolute path (file://) of references/feedback.js of the draft-designs skill. Remove this line when that file does not exist -->
+<script src="__FEEDBACK__"></script>
+</body>
+</html>
