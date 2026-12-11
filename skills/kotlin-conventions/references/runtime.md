@@ -9,7 +9,6 @@
 | KTR-1 |  | Persisted and DTO timestamps are `Instant`, a calendar date is `LocalDate`; `ZonedDateTime` only for arithmetic in the application time zone | [§2](#2-time-and-durations) |
 | KTR-2 |  | Date boundaries (today, year, month) use the application time zone; never `ZoneId.systemDefault()` | [§2](#2-time-and-durations) |
 | KTR-3 |  | Where a `ZonedDateTime` still appears, compare and order it through `isBefore`/`isAfter`/`isEqual` or `toInstant()`, never `equals`/`<`/`compareTo` | [§2](#2-time-and-durations) |
-| KTR-4 |  | Durations in code are `java.time.Duration`, never a number with a unit suffix | [§2](#2-time-and-durations) |
 | KTR-5 |  | Production code reads the current time from an injected `Clock` (`Instant.now(clock)`), never the no-argument `now()` | [§2](#2-time-and-durations) |
 | KTR-6 | ⚠ | Log through the project's single logger idiom (default: the inherited `logger` of a `Logger` base class); never call `LoggerFactory` / `KotlinLogging.logger` per class | [§3](#3-logging) |
 | KTR-7 |  | Application logs read `{Subject} {action}: key=value, …` at the level §3 assigns; every operation leaves an INFO line with its result, and a line repeated inside one operation is DEBUG | [§3](#3-logging) |
@@ -30,8 +29,6 @@
 **KTR-2** — A date boundary — today, the current year or month, a code number's date part — uses the application time zone (e.g. `appProperties.timeZone`, bound from `app.time-zone`): `LocalDate.now(appProperties.timeZone)`, `Year.now(appProperties.timeZone)`. Never `ZoneId.systemDefault()`: containers run in UTC and local machines in the developer's zone (e.g. Asia/Seoul), so the same instant falls on different dates.
 
 **KTR-3** — Where a `ZonedDateTime` still appears (KTR-1), compare and order it through `isBefore`/`isAfter`/`isEqual` or `toInstant()`, never `equals`/`==` or the comparison operators and ordering functions on the raw value (`<`, `<=`, `compareTo`, `maxOf`, `sortedBy`): `equals` also compares the zone, and `compareTo` breaks a tie between equal instants by local date-time and zone, so one instant in two zones is unequal (`09:00+09:00` vs `00:00Z`: `isEqual` is true, `a <= b` is false). An `Instant` has none of this; compare it with the plain operators.
-
-**KTR-4** — A duration in code is a `java.time.Duration`: `Duration.ofSeconds(30)`, not `const val X_SECONDS = 30L` multiplied by `1000L` at the use site.
 
 ---
 

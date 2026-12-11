@@ -67,7 +67,7 @@ The skills install with the [`skills`](https://skills.sh/) CLI through `npx`; no
 
 ```bash
 npx skills add yebali/yebali-coding-skills -g -y            # the latest version, every skill, for the user
-npx skills add 'yebali/yebali-coding-skills#v1.0.0' -g -y   # one version, by its tag
+npx skills add 'yebali/yebali-coding-skills#v1.0.1' -g -y   # one version, by its tag
 npx skills add yebali/yebali-coding-skills -l               # list the skills without installing
 ```
 

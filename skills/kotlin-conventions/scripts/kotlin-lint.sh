@@ -45,8 +45,8 @@
 #   KTT-7 Files.createTempDirectory / createTempFile without a parent directory, deleteOnExit( (test).
 #       Blind spot: a prefix passed as a variable.
 #
-# Stays agent-judged (deliberately not here): KTS-6 lambda layout, KTR-4 unit-suffixed constants (an
-# annotation argument must be a number), everything else in the Hard Rules tables. KTS-7 has its own
+# Stays agent-judged (deliberately not here): KTS-6 lambda layout, everything else in the Hard Rules
+# tables. KTS-7 has its own
 # script, blank-line-before-return.sh. KTS-10 also accepts the same-file pairs a framework skill adds
 # (an entity with its id class, a configuration with the properties class it binds).
 set -uo pipefail

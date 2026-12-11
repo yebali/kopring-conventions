@@ -91,10 +91,6 @@ A parameter that only carries a value from the caller to a deeper call encodes "
 
 A timestamp is a point in time, and `Instant` is that and nothing more: two values are equal when they are the same moment, they order without a tie-break, and no host setting changes what is stored or sent. `ZonedDateTime` was the earlier choice; it carried a zone into every entity and DTO, which needed a comparison rule (`equals` compares zones too), three pinned zone settings to keep the serialized offset stable, and `toInstant()` in every test assertion. The zone still matters where a wall-clock value is derived: containers often run in UTC while developer machines run in a local zone, so "today", a numbering year, or a cron firing at 04:00 differ between the two. The application time zone fixes every date boundary and time-of-day schedule, and `ZoneId.systemDefault()` is forbidden because it silently follows the host. The cost of `Instant` is that a response always carries UTC and the client converts for display.
 
-### KTR-4 Durations as Duration
-
-A number whose unit lives only in its name (`_SECONDS`, `_MS`) gets converted by hand (`Thread.sleep(X_SECONDS * 1000L)`) and multiplied wrong. A unit carried by the type cannot be, and the call site reads `Duration.ofSeconds(30)`.
-
 ### KTR-7 Application log format and content
 
 One shape — `{Subject} {action}: key=value` — lets a single grep find every line about an id. Ids, emails and client addresses are what an operator searches by, so they stay; passwords, tokens and keys never do, and neither does a whole command or properties object, because its `toString` prints every field — including a secret added later (KTR-9). A Service repeating its entity's change log doubles every mutation line without adding a fact (ARC-12).

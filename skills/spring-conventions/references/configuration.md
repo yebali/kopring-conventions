@@ -19,8 +19,6 @@
 | CFG-11 |  | A duration property is `Duration` with `@DurationUnit`, keeping its name and env key | [§3](#3-properties-classes) |
 | CFG-12 |  | A value operators tune per environment is a property; anything else is a code constant | [§3](#3-properties-classes) |
 
-Durations in code follow [KTR-4](../../kotlin-conventions/references/runtime.md#2-time-and-durations).
-
 ## 2. Environment values
 
 **CFG-1** — A required value has no fallback: leave it as a bare placeholder like `${DB_HOST}` instead of starting on a guess. A bare placeholder alone does not fail startup for `@ConfigurationProperties`: Boot's `PropertySourcesPlaceholdersResolver` ignores an unresolvable placeholder, so a `String` field binds the literal `"${API_KEY}"` and the application starts — only `@Value` or a type-conversion failure stops it. A properties class therefore checks each required `String` property in `init`; Bean Validation (`@Validated`) is not used ([CTL-16](controller.md#6-validation)).
